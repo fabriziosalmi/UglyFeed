@@ -108,15 +108,15 @@ def ensure_default_config(config_data):
     }
 
     def recursive_update(d, u):
-        """Recursively update dictionary d with u."""
+        """Recursively fill dictionary d with the keys of u it is missing."""
         for k, v in u.items():
-            if isinstance(v, dict):
-                d[k] = recursive_update(d.get(k, {}), v)
-            else:
-                d.setdefault(k, v)
+            if isinstance(v, dict) and isinstance(d.get(k), dict):
+                recursive_update(d[k], v)
+            elif d.get(k) is None:
+                d[k] = v
         return d
 
-    return recursive_update(defaults, config_data)  # Update with default values if not present
+    return recursive_update(config_data or {}, defaults)  # Add default values if not present
 
 def save_configuration(config_data, feeds):
     """Save configuration and feeds to file."""
