@@ -269,6 +269,11 @@ class AnthropicClient(BaseAPIClient):
         }
         
     def parse_response(self, response: Dict[str, Any]) -> Optional[str]:
+        # Thinking counts toward max_tokens on current Claude models: a response
+        # cut there is a partial article, or only thinking blocks and no text.
+        if response.get('stop_reason') == 'max_tokens':
+            logger.error("Anthropic response stopped at max_tokens: not saving a truncated article.")
+            return None
         try:
             content_items = response.get('content', [])
             return " ".join(item['text'] for item in content_items if 'text' in item)
