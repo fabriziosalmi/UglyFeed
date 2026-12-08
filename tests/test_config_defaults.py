@@ -32,6 +32,11 @@ class EnsureDefaultConfigTest(unittest.TestCase):
         self.assertEqual(ensure_default_config(None)['similarity_threshold'], 0.5)
         self.assertEqual(ensure_default_config({})['similarity_threshold'], 0.5)
 
+    def test_caller_dict_is_not_changed(self):
+        user = {'preprocessing': {'stop_words': 'english'}}
+        ensure_default_config(user)
+        self.assertEqual(user, {'preprocessing': {'stop_words': 'english'}})
+
     def test_defaults_survive_a_yaml_round_trip(self):
         # python config.py saves the result with yaml.dump and every script
         # reads it back with yaml.safe_load, which refuses Python tuples.

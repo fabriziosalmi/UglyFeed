@@ -2,6 +2,7 @@
 Configuration Management for UglyFeed
 """
 
+import copy
 from pathlib import Path
 import yaml
 
@@ -116,7 +117,8 @@ def ensure_default_config(config_data):
                 d[k] = v
         return d
 
-    return recursive_update(config_data or {}, defaults)  # Add default values if not present
+    # A copy: the caller's dict stays as it was passed.
+    return recursive_update(copy.deepcopy(config_data) if config_data else {}, defaults)
 
 def save_configuration(config_data, feeds):
     """Save configuration and feeds to file."""
