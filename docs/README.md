@@ -208,7 +208,8 @@ Specify the API for processing:
 
 - `anthropic_api_url` (default: `https://api.anthropic.com/v1/messages`): Anthropic API endpoint.
 - `anthropic_api_key`: Anthropic API key.
-- `anthropic_model`:  Anthropic model to use (e.g., `claude-haiku-4-5-20251001`)
+- `anthropic_model`:  Anthropic model to use (e.g., `claude-haiku-5-5`)
+- `anthropic_temperature` (optional, not sent when unset): leave it unset for `claude-haiku-5-5`, which accepts only its default and answers any other value with HTTP 400.
 
 ##### Ollama API
 
