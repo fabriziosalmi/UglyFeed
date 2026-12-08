@@ -2,6 +2,7 @@
 Configuration Management for UglyFeed
 """
 
+import copy
 from pathlib import Path
 import yaml
 
@@ -42,7 +43,7 @@ def ensure_default_config(config_data):
         },
         'vectorization': {
             'method': 'tfidf',
-            'ngram_range': (1, 2),
+            'ngram_range': [1, 2],
             'max_df': 0.85,
             'min_df': 0.01,
             'max_features': 5000,
@@ -108,15 +109,16 @@ def ensure_default_config(config_data):
     }
 
     def recursive_update(d, u):
-        """Recursively update dictionary d with u."""
+        """Recursively fill dictionary d with the keys of u it is missing."""
         for k, v in u.items():
-            if isinstance(v, dict):
-                d[k] = recursive_update(d.get(k, {}), v)
-            else:
-                d.setdefault(k, v)
+            if isinstance(v, dict) and isinstance(d.get(k), dict):
+                recursive_update(d[k], v)
+            elif d.get(k) is None:
+                d[k] = v
         return d
 
-    return recursive_update(defaults, config_data)  # Update with default values if not present
+    # A copy: the caller's dict stays as it was passed.
+    return recursive_update(copy.deepcopy(config_data) if config_data else {}, defaults)
 
 def save_configuration(config_data, feeds):
     """Save configuration and feeds to file."""
