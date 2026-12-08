@@ -3,6 +3,7 @@ Configuration Management for UglyFeed
 """
 
 from pathlib import Path
+import copy
 import yaml
 
 CONFIG_PATH = Path("config.yaml")
@@ -108,15 +109,22 @@ def ensure_default_config(config_data):
     }
 
     def recursive_update(d, u):
-        """Recursively update dictionary d with u."""
+        """Recursively fill in missing keys of d from u, without touching values d already has."""
         for k, v in u.items():
             if isinstance(v, dict):
-                d[k] = recursive_update(d.get(k, {}), v)
+                current = d.get(k)
+                if current is None:
+                    current = {}
+                    d[k] = current
+                elif not isinstance(current, dict):
+                    continue  # the user set a scalar here: the user wins
+                recursive_update(current, v)
             else:
                 d.setdefault(k, v)
         return d
 
-    return recursive_update(defaults, config_data)  # Update with default values if not present
+    # defaults first, user values on top: the user's values must never be discarded
+    return recursive_update(copy.deepcopy(config_data), defaults)
 
 def save_configuration(config_data, feeds):
     """Save configuration and feeds to file."""
