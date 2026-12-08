@@ -4,6 +4,8 @@ import os
 import sys
 import unittest
 
+import yaml
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from config import ensure_default_config  # noqa: E402  pylint: disable=wrong-import-position
@@ -29,6 +31,12 @@ class EnsureDefaultConfigTest(unittest.TestCase):
     def test_empty_config_gets_defaults(self):
         self.assertEqual(ensure_default_config(None)['similarity_threshold'], 0.5)
         self.assertEqual(ensure_default_config({})['similarity_threshold'], 0.5)
+
+    def test_defaults_survive_a_yaml_round_trip(self):
+        # python config.py saves the result with yaml.dump and every script
+        # reads it back with yaml.safe_load, which refuses Python tuples.
+        config = ensure_default_config({})
+        self.assertEqual(yaml.safe_load(yaml.dump(config)), config)
 
 
 if __name__ == '__main__':

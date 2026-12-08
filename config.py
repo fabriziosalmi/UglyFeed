@@ -42,7 +42,7 @@ def ensure_default_config(config_data):
         },
         'vectorization': {
             'method': 'tfidf',
-            'ngram_range': (1, 2),
+            'ngram_range': [1, 2],
             'max_df': 0.85,
             'min_df': 0.01,
             'max_features': 5000,
