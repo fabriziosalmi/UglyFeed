@@ -48,13 +48,6 @@ def ensure_default_config(config_data):
             'min_df': 0.01,
             'max_features': 5000,
         },
-        'similarity_options': {
-            'method': 'dbscan',
-            'eps': 0.5,
-            'min_samples': 2,
-            'n_clusters': 5,
-            'linkage': 'average'
-        },
         'api_config': {
             'selected_api': "Groq",
             'openai_api_url': "https://api.openai.com/v1",
