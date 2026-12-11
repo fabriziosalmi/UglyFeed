@@ -19,7 +19,7 @@ from langdetect import detect
 
 from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer, HashingVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
+from sklearn.cluster import AgglomerativeClustering
 from nltk.stem import WordNetLemmatizer, SnowballStemmer
 from nltk.corpus import stopwords
 from logging_setup import setup_logging
@@ -204,36 +204,6 @@ def vectorize_texts(texts: List[str], config: Dict[str, Any]) -> Any:
     return vectors
 
 
-def cluster_texts(vectors: Any, config: Dict[str, Any]) -> np.ndarray:
-    """Cluster texts using the specified clustering method in the configuration."""
-    method = config.get('method', 'dbscan').lower()
-
-    if method == 'dbscan':
-        clustering = DBSCAN(
-            metric='precomputed',
-            eps=config.get('eps', 0.5),
-            min_samples=config.get('min_samples', 2)
-        )
-        cosine_sim_matrix = cosine_similarity(vectors)
-        distance_matrix = np.maximum(1 - cosine_sim_matrix, 0)
-        labels = clustering.fit_predict(distance_matrix)
-    elif method == 'kmeans':
-        clustering = KMeans(
-            n_clusters=config.get('n_clusters', 5)
-        )
-        labels = clustering.fit_predict(vectors.toarray())
-    elif method == 'agglomerative':
-        clustering = AgglomerativeClustering(
-            n_clusters=config.get('n_clusters', 5),
-            linkage=config.get('linkage', 'average')
-        )
-        labels = clustering.fit_predict(vectors.toarray())
-    else:
-        raise ValueError(f"Unsupported clustering method: {method}")
-
-    return labels
-
-
 def aggregate_similar_articles(articles: List[Dict[str, str]], similarity_matrix: np.ndarray, threshold: float) -> List[Tuple[List[Dict[str, str]], float]]:
     """Aggregate articles into groups based on similarity matrix and threshold."""
     clustering = AgglomerativeClustering(
@@ -323,7 +293,7 @@ def main(config: Dict[str, Any]) -> None:
     similarity_matrix = cosine_similarity(vectors)
 
     logger.info("Clustering texts...")
-    grouped_articles_with_scores = aggregate_similar_articles(articles, similarity_matrix, config.get('similarity_threshold', 0.66))
+    grouped_articles_with_scores = aggregate_similar_articles(articles, similarity_matrix, config.get('similarity_threshold', 0.5))
 
     logger.info("Saving grouped articles to JSON files...")
     saved_files_count = save_grouped_articles(grouped_articles_with_scores, output_directory)
@@ -358,12 +328,6 @@ if __name__ == "__main__":
         '--similarity_threshold', type=float, help='Similarity threshold for grouping articles.'
     )
     parser.add_argument(
-        '--min_samples', type=int, help='Minimum number of samples for DBSCAN clustering.'
-    )
-    parser.add_argument(
-        '--eps', type=float, help='Maximum distance between samples for one to be considered as in the neighborhood of the other in DBSCAN.'
-    )
-    parser.add_argument(
         '--output_dir', type=str, help='Output directory for saving grouped articles.'
     )
     parser.add_argument(
@@ -380,8 +344,6 @@ if __name__ == "__main__":
     # Override with command-line arguments if provided
     cli_cfg = {
         'similarity_threshold': args.similarity_threshold,
-        'min_samples': args.min_samples,
-        'eps': args.eps,
         'output': {'output_dir': args.output_dir},
         'input_feeds_path': args.input_feeds_path
     }
