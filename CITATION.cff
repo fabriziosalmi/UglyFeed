@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+type: software
+message: "If you use UglyFeed in research, benchmarks, or production documentation, please cite it as below."
+title: "UglyFeed"
+abstract: "Retrieve, aggregate, filter, evaluate, rewrite and serve RSS feeds using Large Language Models for fun, research and learning purposes"
+authors:
+  - family-names: "Salmi"
+    given-names: "Fabrizio"
+    alias: "fabriziosalmi"
+repository-code: "https://github.com/fabriziosalmi/UglyFeed"
+url: "https://github.com/fabriziosalmi/UglyFeed"
+license: "AGPL-3.0"
+version: "0.0.52"
+date-released: "2026-10-05"
+keywords:
+  - journalism
+  - llm
+  - news
+  - newsfeed
+  - rewriter
+  - rss
+  - rss-aggregator
+  - rss-feed
+  - rss-reader
+  - summarization
+  - summarizer
+  - translate
+  - translation
+  - roleplay
+  - python
+  - artificial-intelligence
+  - developer-tools
+  - open-source
