@@ -64,6 +64,15 @@ jobs:
           echo "tag $TAG == setup.py $VERSION"
         shell: bash
 
+      # The tagged tree is what people cite: it must name the version it is.
+      - name: CITATION.cff names the version in setup.py
+        run: |
+          if ! grep -qxF "version: \"$VERSION\"" CITATION.cff; then
+            echo "setup.py says $VERSION, CITATION.cff does not: run tools/bump_version.py $VERSION before the tag." >&2
+            exit 1
+          fi
+        shell: bash
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
