@@ -176,16 +176,6 @@ Define how text is converted into numerical vectors:
 - `min_df` (default: `0.01`): Minimum document frequency to filter out rare terms.
 - `max_features` (default: `5000`): Maximum number of features to retain.
 
-#### Similarity
-
-Control how items are grouped based on similarity:
-
-- `method` (default: `dbscan`): Clustering method (`dbscan`, `kmeans`, or `agglomerative`).
-- `eps` (default: `0.5`): Maximum distance for items to be considered neighbors in `dbscan`.
-- `min_samples` (default: `2`): Minimum number of samples in a cluster for `dbscan`.
-- `n_clusters` (default: `5`): Number of clusters for `kmeans` and `agglomerative`.
-- `linkage` (default: `average`): Linkage criterion for `agglomerative` clustering.
-
 #### API Configuration
 
 Specify the API for processing:

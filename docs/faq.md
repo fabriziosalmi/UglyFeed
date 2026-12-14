@@ -49,9 +49,6 @@ Welcome to the UglyFeed Q&A. This document answers common questions about UglyFe
 - **Q:** What vectorization parameters can be adjusted in UglyFeed?
 - **A:** Parameters such as the vectorization method (TF-IDF, Count, or Hashing), n-gram range, maximum and minimum document frequency, and maximum number of features can be adjusted in the `config.yaml` file.
 
-- **Q:** How do I change the clustering method used by UglyFeed?
-- **A:** The clustering method can be set in the `config.yaml` file under the `similarity_options` section, allowing you to choose between DBSCAN, KMeans, and Agglomerative clustering.
-
 - **Q:** How can I set the output directory for the processed articles in UglyFeed?
 - **A:** The output directory can be specified in the `config.yaml` file under the `folders` section, directing where the processed articles and feeds will be stored.
 

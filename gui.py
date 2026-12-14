@@ -235,18 +235,7 @@ if selected == "Configuration":
     st.divider()
 
     st.subheader("Similarity Options")
-    similarity_options = st.session_state.config_data['similarity_options']
-    clustering_methods = ["dbscan", "kmeans", "agglomerative"]
-    selected_method = st.selectbox("Clustering Method", clustering_methods, index=clustering_methods.index(similarity_options['method']))
-    similarity_options['method'] = selected_method
     st.session_state.config_data['similarity_threshold'] = st.slider("Similarity Threshold", 0.0, 1.0, st.session_state.config_data['similarity_threshold'])
-    similarity_options['eps'] = st.number_input("Epsilon (eps)", min_value=0.0, value=similarity_options['eps'], step=0.01)
-    similarity_options['min_samples'] = st.number_input("Minimum Samples", min_value=1, value=similarity_options['min_samples'])
-    similarity_options['n_clusters'] = st.number_input("Number of Clusters (n_clusters)", min_value=1, value=similarity_options['n_clusters'])
-
-    linkage_types = ["ward", "complete", "average", "single"]
-    selected_linkage = st.selectbox("Linkage Type", linkage_types, index=linkage_types.index(similarity_options.get('linkage', 'average')))
-    similarity_options['linkage'] = selected_linkage
 
     st.divider()
 

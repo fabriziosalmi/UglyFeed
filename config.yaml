@@ -6,7 +6,7 @@
 input_feeds_path: "input/feeds.txt"
 
 # Pre-processing source feeds
-similarity_threshold: 0.50  # Minimum similarity score to consider a match
+similarity_threshold: 0.50  # Distance (1 - cosine similarity) for grouping articles: higher merges more
 
 preprocessing:
   remove_html: true  # Remove HTML tags from the text
@@ -22,13 +22,6 @@ vectorization:
   max_df: 0.85  # Max document frequency for terms
   min_df: 0.01  # Min document frequency for terms
   max_features: 5000  # Maximum number of features to extract
-
-similarity_options:
-  method: 'dbscan'  # Clustering method: 'dbscan', 'kmeans', 'agglomerative'
-  eps: 0.5  # DBSCAN: The maximum distance between two samples for one to be considered as in the neighborhood of the other
-  min_samples: 2  # DBSCAN: The number of samples in a neighborhood for a point to be considered as a core point
-  n_clusters: 5  # KMeans and Agglomerative: Number of clusters
-  linkage: 'average'  # Agglomerative: Linkage criterion
 
 # API configuration settings (llm_processor.py)
 # Only one API configuration should be active at any time.
