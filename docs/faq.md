@@ -26,8 +26,8 @@ Welcome to the UglyFeed Q&A. This document answers common questions about UglyFe
 - **Q:** How does UglyFeed determine the similarity between articles?
 - **A:** UglyFeed uses cosine similarity to evaluate how closely related the content of different articles is, based on their textual features.
 
-- **Q:** What clustering methods are available in UglyFeed for grouping similar articles?
-- **A:** UglyFeed offers several clustering methods, including DBSCAN, KMeans, and Agglomerative clustering, to group articles by their similarities.
+- **Q:** What clustering method does UglyFeed use for grouping similar articles?
+- **A:** UglyFeed uses agglomerative clustering with average linkage on the cosine distance between articles (1 - cosine similarity). The method is fixed; `similarity_threshold` in `config.yaml` sets the maximum distance, so a higher value merges more articles.
 
 - **Q:** Can UglyFeed detect the language of the articles it processes?
 - **A:** Yes, UglyFeed uses the `langdetect` library to automatically detect and handle the language of each article, ensuring appropriate processing and analysis.
