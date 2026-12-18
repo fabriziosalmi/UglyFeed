@@ -7,12 +7,13 @@ services:
       target: development # We'll add this stage to Dockerfile
     ports:
       - "8001:8001"
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     volumes:
       - .:/app # Mount entire source code for development
       - /app/__pycache__ # Exclude pycache
     environment:
       - PYTHONPATH=/app
+      - UGLYFEED_GUI_PASSWORD=${UGLYFEED_GUI_PASSWORD:-} # empty: a random one is printed in the log
       - FLASK_ENV=development
       - STREAMLIT_SERVER_ENABLE_STATIC_SERVING=true
     container_name: uglyfeed-dev

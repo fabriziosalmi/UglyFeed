@@ -11,6 +11,7 @@ import json
 import pandas as pd
 import glob
 import yaml
+from auth import mask_secrets, require_login
 from config import load_config, resolve_prompt_file, save_configuration
 from logging_setup import setup_logging
 from scheduling import start_scheduling, job_stats_global
@@ -23,6 +24,9 @@ config = load_config("config.yaml")
 
 # Initialize logging
 logger = setup_logging()
+
+# Nothing below is shown or run before the password is given.
+require_login(st)
 
 # Define helper functions to convert between lists and tuples
 def convert_list_to_tuple(data, keys):
@@ -473,7 +477,7 @@ if selected == "Deploy":
             st.session_state.config_visible = not st.session_state.config_visible
 
         if st.session_state.config_visible:
-            st.json(config)
+            st.json(mask_secrets(config))
 
         if st.button("Deploy to GitHub and GitLab"):
             try:
@@ -549,7 +553,7 @@ if selected == "Debug":
 
     st.subheader("Current Configuration")
     with st.expander("View Config.yaml Content"):
-        st.text_area("Config.yaml Content", yaml.dump(st.session_state.config_data), height=300)
+        st.text_area("Config.yaml Content", yaml.dump(mask_secrets(st.session_state.config_data)), height=300)
         if st.button("Refresh Configuration"):
             st.rerun()
 

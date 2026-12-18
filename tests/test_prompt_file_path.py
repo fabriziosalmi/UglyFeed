@@ -76,6 +76,7 @@ class GuiPromptFileTest(unittest.TestCase):
         sys.modules["streamlit_option_menu"] = menu
 
         self.at = AppTest.from_file(str(REPO / "gui.py"), default_timeout=60)
+        self.at.session_state["uglyfeed_authenticated"] = True  # signed in
         self.at.run()
 
     def tearDown(self):

@@ -125,7 +125,7 @@ streamlit run gui.py --browser.gatherUsageStats false
 To run the UglyFeed app using Docker, populate the `config.yaml` and `feeds.txt` with your settings, and mount these files in the container:
 
 ```bash
-docker run -p 8001:8001 -p 8501:8501 -v /path/to/local/feeds.txt:/app/input/feeds.txt -v /path/to/local/config.yaml:/app/config.yaml fabriziosalmi/uglyfeed:latest
+docker run -p 8001:8001 -p 127.0.0.1:8501:8501 -e UGLYFEED_GUI_PASSWORD=change-me -v /path/to/local/feeds.txt:/app/input/feeds.txt -v /path/to/local/config.yaml:/app/config.yaml fabriziosalmi/uglyfeed:latest
 ```
 
 ## 🐳 Installation and Run (Docker Compose)

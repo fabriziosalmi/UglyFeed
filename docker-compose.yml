@@ -6,7 +6,7 @@ services:
     # image: fabriziosalmi/uglyfeed:latest # Commented out - using local build instead
     ports:
       - "8001:8001" # Maps port 8001 on the host to port 8001 in the container.
-      - "8501:8501" # Maps port 8501 on the host to port 8501 in the container.
+      - "127.0.0.1:8501:8501" # Maps port 8501 on the host to port 8501 in the container.
     volumes:
       - ./input/feeds.txt:/app/input/feeds.txt # Mounts the local file 'feeds.txt' to '/app/input/feeds.txt' in the container.
       - ./config.yaml:/app/config.yaml # Mounts the local file 'config.yaml' to '/app/config.yaml' in the container.
@@ -14,6 +14,7 @@ services:
       - ./rewritten:/app/rewritten # Mount rewritten directory
     environment:
       - PYTHONPATH=/app
+      - UGLYFEED_GUI_PASSWORD=${UGLYFEED_GUI_PASSWORD:-} # empty: a random one is printed in the log
     container_name: uglyfeed # Sets the container's name to 'uglyfeed' for easier identification and management.
     networks:
       - uglyfeed_network # Connects the service to the specified network 'uglyfeed_network'.
