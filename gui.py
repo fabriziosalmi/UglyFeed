@@ -305,7 +305,7 @@ if selected == "Configuration":
     prompt_file_input = st.text_input("Prompt File Path", st.session_state.config_data.get('prompt_file', 'prompt_IT.txt'))
 
     # Only a .txt file inside the application directory is read, written or saved
-    # in the configuration: the GUI has no login, so a path here is untrusted input.
+    # in the configuration: a path typed here is untrusted input, login or not.
     try:
         prompt_file_path = resolve_prompt_file(prompt_file_input)
     except ValueError as e:
