@@ -11,7 +11,8 @@ import json
 import pandas as pd
 import glob
 import yaml
-from config import load_config, save_configuration
+from auth import mask_secrets, require_login
+from config import load_config, resolve_prompt_file, save_configuration
 from logging_setup import setup_logging
 from scheduling import start_scheduling, job_stats_global
 from script_runner import run_script
@@ -23,6 +24,9 @@ config = load_config("config.yaml")
 
 # Initialize logging
 logger = setup_logging()
+
+# Nothing below is shown or run before the password is given.
+require_login(st)
 
 # Define helper functions to convert between lists and tuples
 def convert_list_to_tuple(data, keys):
@@ -298,11 +302,20 @@ if selected == "Configuration":
     st.divider()
 
     st.subheader("Prompt File")
-    st.session_state.config_data['prompt_file'] = st.text_input("Prompt File Path", st.session_state.config_data.get('prompt_file', 'prompt_IT.txt'))
+    prompt_file_input = st.text_input("Prompt File Path", st.session_state.config_data.get('prompt_file', 'prompt_IT.txt'))
+
+    # Only a .txt file inside the application directory is read, written or saved
+    # in the configuration: a path typed here is untrusted input, login or not.
+    try:
+        prompt_file_path = resolve_prompt_file(prompt_file_input)
+    except ValueError as e:
+        prompt_file_path = None
+        st.error(str(e))
+    else:
+        st.session_state.config_data['prompt_file'] = prompt_file_input
 
     # Load and display prompt file content
-    prompt_file_path = st.session_state.config_data['prompt_file']
-    if Path(prompt_file_path).exists():
+    if prompt_file_path is not None and prompt_file_path.is_file():
         with open(prompt_file_path, 'r') as f:
             prompt_content = f.read()
     else:
@@ -312,9 +325,12 @@ if selected == "Configuration":
     new_prompt_content = st.text_area("Prompt File Content", prompt_content, height=200, key="prompt")
 
     if st.button("Save Prompt"):
-        with open(prompt_file_path, 'w') as f:
-            f.write(new_prompt_content)
-        st.success("Prompt file saved successfully!")
+        if prompt_file_path is None:
+            st.error("Prompt file not saved: the path is not allowed.")
+        else:
+            with open(prompt_file_path, 'w') as f:
+                f.write(new_prompt_content)
+            st.success("Prompt file saved successfully!")
 
     st.divider()
 
@@ -461,7 +477,7 @@ if selected == "Deploy":
             st.session_state.config_visible = not st.session_state.config_visible
 
         if st.session_state.config_visible:
-            st.json(config)
+            st.json(mask_secrets(config))
 
         if st.button("Deploy to GitHub and GitLab"):
             try:
@@ -537,7 +553,7 @@ if selected == "Debug":
 
     st.subheader("Current Configuration")
     with st.expander("View Config.yaml Content"):
-        st.text_area("Config.yaml Content", yaml.dump(st.session_state.config_data), height=300)
+        st.text_area("Config.yaml Content", yaml.dump(mask_secrets(st.session_state.config_data)), height=300)
         if st.button("Refresh Configuration"):
             st.rerun()
 

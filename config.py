@@ -113,6 +113,21 @@ def ensure_default_config(config_data):
     # A copy: the caller's dict stays as it was passed.
     return recursive_update(copy.deepcopy(config_data) if config_data else {}, defaults)
 
+def resolve_prompt_file(prompt_file, base_dir=None):
+    """Return the prompt file as an absolute path, or raise ValueError.
+
+    The GUI reads and writes the prompt file named by the user, so the name must
+    resolve (symbolic links included) to a .txt file inside the application
+    directory: no source file, no file outside the application.
+    """
+    base = Path(base_dir if base_dir is not None else Path.cwd()).resolve()
+    candidate = (base / str(prompt_file).strip()).resolve()
+    if not candidate.is_relative_to(base) or candidate.suffix.lower() != '.txt':
+        raise ValueError(
+            f"The prompt file must be a .txt file inside {base}: {prompt_file!r} is not."
+        )
+    return candidate
+
 def save_configuration(config_data, feeds):
     """Save configuration and feeds to file."""
     try:

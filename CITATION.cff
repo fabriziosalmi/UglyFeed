@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/fabriziosalmi/UglyFeed"
 url: "https://github.com/fabriziosalmi/UglyFeed"
 license: "AGPL-3.0"
-version: "0.0.52"
-date-released: "2026-10-05"
+version: "0.0.53"
+date-released: "2026-12-18"
 keywords:
   - journalism
   - llm

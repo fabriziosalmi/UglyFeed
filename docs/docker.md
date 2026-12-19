@@ -14,7 +14,7 @@ This Docker image contains the UglyFeed application for processing RSS feeds, co
 To start the UglyFeed app, use the following `docker run` command:
 
 ```bash
-docker run -p 8001:8001 -p 8501:8501 fabriziosalmi/uglyfeed:latest
+docker run -p 8001:8001 -p 127.0.0.1:8501:8501 -e UGLYFEED_GUI_PASSWORD=change-me fabriziosalmi/uglyfeed:latest
 ```
 
 ### Accessing the Application
@@ -26,7 +26,7 @@ Once the container is running, open your web browser and navigate to `http://loc
 To persist the data in `input`, `output`, and `rewritten` directories across container runs, you can mount these directories to your local filesystem. This is useful if you want to retain the configuration files and processed data.
 
 ```bash
-docker run -p 8001:8001 -p 8501:8501 \
+docker run -p 8001:8001 -p 127.0.0.1:8501:8501 -e UGLYFEED_GUI_PASSWORD=change-me \
   -v $(pwd)/input:/app/input \
   -v $(pwd)/output:/app/output \
   -v $(pwd)/rewritten:/app/rewritten \
@@ -52,7 +52,7 @@ To pre-populate or manually edit the configuration files before running the cont
 Mount these files into the container to use your custom configurations:
 
 ```bash
-docker run -p 8001:8001 -p 8501:8501 \
+docker run -p 8001:8001 -p 127.0.0.1:8501:8501 -e UGLYFEED_GUI_PASSWORD=change-me \
   -v $(pwd)/input/feeds.txt:/app/input/feeds.txt \
   -v $(pwd)/config.yaml:/app/config.yaml \
   fabriziosalmi/uglyfeed:latest
