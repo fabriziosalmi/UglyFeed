@@ -2,6 +2,7 @@
 This script starts an HTTP server to serve XML files with the correct content type and cache headers.
 """
 
+import functools
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import threading
 import shutil
@@ -60,7 +61,11 @@ def start_http_server(port):
     """Start the HTTP server to serve XML files."""
     try:
         server_address = ('', port)
-        httpd = HTTPServer(server_address, CustomXMLHandler)
+        # Requests that are not for an .xml file fall back to SimpleHTTPRequestHandler,
+        # which serves its directory: root it at the feed directory, never at the
+        # working directory that holds config.yaml, .env and the sources.
+        handler = functools.partial(CustomXMLHandler, directory=str(STATIC_DIR.resolve()))
+        httpd = HTTPServer(server_address, handler)
         server_logger.info("Starting server on port %d", port)
         httpd.serve_forever()
     except Exception as e:

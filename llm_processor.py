@@ -322,10 +322,13 @@ class GeminiClient(BaseAPIClient):
         return "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         
     def get_headers(self) -> Dict[str, str]:
+        # The key goes in a header, never in the URL: a URL ends up in exception
+        # messages, and from there in the log.
         return {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'x-goog-api-key': self.api_key,
         }
-    
+
     def format_messages(self, content: str) -> Dict[str, Any]:
         """Format messages for Gemini API request."""
         return {
@@ -348,12 +351,7 @@ class GeminiClient(BaseAPIClient):
             # Truncate content if it's too long
             truncated_content = truncate_content(content, MAX_TOKENS)
             
-            # Format URL with model and API key
             url = self.api_url.format(model=model)
-            if '?' in url:
-                url += f"&key={self.api_key}"
-            else:
-                url += f"?key={self.api_key}"
             
             data = self.format_messages(truncated_content)
             

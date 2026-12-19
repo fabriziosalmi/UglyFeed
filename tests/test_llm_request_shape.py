@@ -7,6 +7,7 @@ called and no key is needed.
 
 import json
 import os
+import socket
 import sys
 import threading
 import unittest
@@ -245,6 +246,36 @@ class AnthropicRequestTest(MockServerTestCase):
             "anthropic_model": "claude-haiku-4-5-20251001",
         })
         self.assertIsNone(mapped.get("temperature"))
+
+
+GEMINI_KEY = "gemini-test-key-0123456789"
+
+
+class GeminiRequestTest(MockServerTestCase):
+    """Gemini: the key travels in the x-goog-api-key header, never in the URL."""
+
+    def _client(self, api_url):
+        return llm_processor.APIClientFactory.create_client("gemini", GEMINI_KEY, api_url)
+
+    def test_key_in_header_not_in_url(self):
+        self._client(f"{self.base}/v1beta/models/{{model}}:generateContent").call_api(
+            "hello", "gemini-test")
+        req = self.only_request()
+        self.assertEqual(req["path"], "/v1beta/models/gemini-test:generateContent")
+        self.assertEqual(req["query"], {})
+        self.assertEqual(req["headers"]["x-goog-api-key"], GEMINI_KEY)
+
+    def test_failed_request_does_not_log_the_key(self):
+        # A port with nothing listening: the request fails, and the exception
+        # message carries the URL into the log.
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        client = self._client(f"http://127.0.0.1:{port}/v1beta/models/{{model}}:generateContent")
+        with self.assertLogs(llm_processor.logger, level="ERROR") as logs:
+            self.assertIsNone(client.call_api("hello", "gemini-test"))
+        for line in logs.output:
+            self.assertNotIn(GEMINI_KEY, line)
 
 
 if __name__ == "__main__":

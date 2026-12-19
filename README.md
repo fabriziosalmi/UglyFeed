@@ -55,8 +55,14 @@ UglyFeed is a **simple** application designed to **retrieve**, **aggregate**, **
 To start the UglyFeed app, use the following `docker run` command:
 
 ```bash
-docker run -p 8001:8001 -p 8501:8501 -v /path/to/local/feeds.txt:/app/input/feeds.txt -v /path/to/local/config.yaml:/app/config.yaml fabriziosalmi/uglyfeed:latest
+docker run -p 8001:8001 -p 127.0.0.1:8501:8501 -e UGLYFEED_GUI_PASSWORD=change-me -v /path/to/local/feeds.txt:/app/input/feeds.txt -v /path/to/local/config.yaml:/app/config.yaml fabriziosalmi/uglyfeed:latest
 ```
+
+### Access to the GUI
+
+The GUI asks for a password: it changes the configuration, runs the scripts and holds your API keys. Choose it with `-e UGLYFEED_GUI_PASSWORD=...`. Without it, a random password is printed in the log of the container when the GUI is first opened (`docker logs <container>`).
+
+The commands above publish the GUI on `127.0.0.1` only. To reach it from another machine, put it behind HTTPS (a reverse proxy) and keep the password. Port `8001` serves only the generated feed.
 
 ### Configure the application
 In the **Configuration** page (or by manually editing the `config.yaml` file) you will find all configuration options. You must change at least the source feeds you want to aggregate, the LLM API and model to use to rewrite the aggregated feeds. You can then retrieve the final `uglyfeed.xml` feed in many ways: 

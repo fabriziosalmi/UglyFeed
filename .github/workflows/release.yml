@@ -22,10 +22,18 @@ permissions:
   packages: write
 
 jobs:
+  # The unit tests on every supported Python version, the same workflow that
+  # runs on pull requests. Nothing is built or published when one fails.
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   # Costruisce e controlla il pacchetto, non pubblica. Questo job esegue
   # setup.py e installa dipendenze: per questo non riceve id-token, cosi' una
   # dipendenza compromessa non puo' farsi dare un token di PyPI.
   release:
+    needs: tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
