@@ -190,23 +190,6 @@ jobs:
           exit 1
         shell: bash
 
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        continue-on-error: true
-        with:
-          tag_name: v${{ env.VERSION }}
-          name: Release ${{ env.VERSION }}
-          # Erano tre righe scritte a mano, identiche a ogni rilascio: dicevano
-          # "Security fixes (path traversal, YAML deserialization)" anche a chi
-          # installava una versione che non le conteneva. Meglio le note
-          # generate da GitHub, che almeno descrivono i commit veri.
-          generate_release_notes: true
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-
   docker_deploy:
     runs-on: ubuntu-latest
     # Dipende dal rilascio su PyPI, e non e' un dettaglio di ordine: finche' i
@@ -331,3 +314,31 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: true
           sbom: true
+
+  # The GitHub release is its own job, after PyPI and Docker Hub, for two reasons.
+  # It needs contents: write, which the publish job must not hold: that job
+  # only has id-token: write for PyPI, and with it the release step failed with
+  # 403 on v0.0.53 and v0.0.54, hidden by continue-on-error. And as its own job
+  # a failure shows as a red run without stopping the Docker image after PyPI
+  # has already published the version.
+  github_release:
+    needs: [release, publish, docker_deploy]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Release ${{ env.VERSION }}
+          # Erano tre righe scritte a mano, identiche a ogni rilascio: dicevano
+          # "Security fixes (path traversal, YAML deserialization)" anche a chi
+          # installava una versione che non le conteneva. Meglio le note
+          # generate da GitHub, che almeno descrivono i commit veri.
+          generate_release_notes: true
+          draft: false
+          prerelease: false
